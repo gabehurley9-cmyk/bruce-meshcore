@@ -17,11 +17,7 @@ bool MeshCoreClient::connect(const NimBLEAddress& address) {
 
     client = NimBLEDevice::createClient();
 
-    if (client == nullptr) {
-        return false;
-    }
-
-    if (!client->connect(address)) {
+    if (client == nullptr || !client->connect(address)) {
         disconnect();
         return false;
     }
@@ -41,7 +37,26 @@ bool MeshCoreClient::connect(const NimBLEAddress& address) {
         return false;
     }
 
+    if (!tx->subscribe(true, notificationCallback)) {
+        disconnect();
+        return false;
+    }
+
     return true;
+}
+
+void MeshCoreClient::notificationCallback(
+    NimBLERemoteCharacteristic* characteristic,
+    uint8_t* data,
+    size_t length,
+    bool isNotify
+) {
+    // Incoming notification handling will be connected
+    // to the MeshCore packet parser in the next stage.
+}
+
+void MeshCoreClient::setDataCallback(DataCallback callback) {
+    dataCallback = callback;
 }
 
 void MeshCoreClient::disconnect() {
