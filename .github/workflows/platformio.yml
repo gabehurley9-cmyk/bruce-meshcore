@@ -1,3 +1,4 @@
+
 name: PlatformIO Build
 
 on:
@@ -47,6 +48,7 @@ jobs:
         with:
           name: bruce-lilygo-t-embed-cc1101
           path: |
+            Bruce-lilygo-t-embed-cc1101.bin
             .pio/build/lilygo-t-embed-cc1101/*.bin
             .pio/build/lilygo-t-embed-cc1101/*.elf
           if-no-files-found: error
