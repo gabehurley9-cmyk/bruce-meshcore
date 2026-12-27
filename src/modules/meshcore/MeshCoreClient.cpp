@@ -10,6 +10,8 @@ namespace {
 
     constexpr char TX_UUID[] =
         "6E400003-B5A3-F393-E0A9-E50E24DCCA9E";
+
+    MeshCoreClient* activeClient = nullptr;
 }
 
 bool MeshCoreClient::connect(const NimBLEAddress& address) {
@@ -37,6 +39,8 @@ bool MeshCoreClient::connect(const NimBLEAddress& address) {
         return false;
     }
 
+    activeClient = this;
+
     if (!tx->subscribe(true, notificationCallback)) {
         disconnect();
         return false;
@@ -51,8 +55,15 @@ void MeshCoreClient::notificationCallback(
     size_t length,
     bool isNotify
 ) {
-    // Incoming notification handling will be connected
-    // to the MeshCore packet parser in the next stage.
+    if (activeClient == nullptr || data == nullptr || length == 0) {
+        return;
+    }
+
+    std::vector<uint8_t> receivedData(data, data + length);
+
+    if (activeClient->dataCallback) {
+        activeClient->dataCallback(receivedData);
+    }
 }
 
 void MeshCoreClient::setDataCallback(DataCallback callback) {
@@ -60,6 +71,10 @@ void MeshCoreClient::setDataCallback(DataCallback callback) {
 }
 
 void MeshCoreClient::disconnect() {
+    if (activeClient == this) {
+        activeClient = nullptr;
+    }
+
     if (client != nullptr) {
         if (client->isConnected()) {
             client->disconnect();
