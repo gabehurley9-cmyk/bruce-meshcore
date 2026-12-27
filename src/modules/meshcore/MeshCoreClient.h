@@ -3,6 +3,7 @@
 #include <NimBLEDevice.h>
 #include <functional>
 #include <vector>
+#include <cstdint>
 
 class MeshCoreClient {
 public:
@@ -15,6 +16,8 @@ public:
     bool isConnected();
 
     void setDataCallback(DataCallback callback);
+
+    bool sendData(const std::vector<uint8_t>& data);
 
 private:
     static void notificationCallback(
